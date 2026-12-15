@@ -45,7 +45,7 @@ function setToggle(open) {
   toggleBtn.textContent = open ? 'Richiudi il panino' : 'Apri il panino';
   toggleBtn.setAttribute('aria-pressed', open);
   $('#stage').classList.toggle('is-open', open);
-  $('#stage-hint').textContent = open ? 'Tocca un ingrediente per guardarlo da vicino' : 'Tocca il panino per aprirlo · trascina per girarlo';
+  $('#stage-hint').textContent = open ? 'Tocca un ingrediente per guardarlo da vicino · tocca fuori per richiudere' : 'Tocca il panino per aprirlo · trascina per girarlo';
 }
 
 function renderChips() {

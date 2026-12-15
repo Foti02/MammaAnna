@@ -638,29 +638,55 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
 
   // tocco senza trascinamento: chiuso -> apre; aperto -> mette a fuoco l'ingrediente toccato
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  function pick(e) {
+  function aim(e) {
     const r = canvas.getBoundingClientRect();
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera);
+  }
+  function pick(e) {
+    aim(e);
     let o = ray.intersectObjects(stack.nodes, true)[0]?.object;
     while (o && !stack.nodes.includes(o)) o = o.parent;
     return o ? stack.nodes.indexOf(o) : -1;
   }
+  // "area del panino": un cilindro attorno agli strati (bordi del pane e spazi tra gli strati aperti compresi),
+  // più qualunque strato colpito davvero (quello in primo piano esce dal cilindro). Il tagliere non conta.
+  function onArea(e) {
+    if (!stack) return false;
+    aim(e);
+    const o = ray.ray.origin, d = ray.ray.direction, kx = stack.long ? 1 / SX : 1, kz = stack.long ? 1 / SZ : 1;
+    const ox = o.x * kx, oz = o.z * kz, dx = d.x * kx, dz = d.z * kz, R = 1.25;
+    const a = dx * dx + dz * dz, b = 2 * (ox * dx + oz * dz), c = ox * ox + oz * oz - R * R, disc = b * b - 4 * a * c;
+    let inside = false;
+    if (disc >= 0 && a > 1e-9) {
+      const q = Math.sqrt(disc), t1 = (-b - q) / (2 * a), t2 = (-b + q) / (2 * a);
+      let y0 = Infinity, y1 = -Infinity;
+      for (const n of stack.nodes) { y0 = Math.min(y0, n.position.y); y1 = Math.max(y1, n.position.y + n.userData.h * n.scale.y); }
+      let ta = (y0 - o.y) / d.y, tb = (y1 - o.y) / d.y;
+      if (ta > tb) [ta, tb] = [tb, ta];
+      inside = Math.max(t1, ta) <= Math.min(t2, tb);
+    }
+    return inside || pick(e) >= 0;
+  }
   // il tocco agisce solo sul panino: sul panino gira e non scorre la pagina, fuori scorre la pagina
   let down = null, onBurger = false;
   canvas.addEventListener('pointerdown', e => {
-    onBurger = !!stack && pick(e) >= 0;
+    onBurger = onArea(e);
     controls.enabled = onBurger; // in cattura: prima di OrbitControls
     down = [e.clientX, e.clientY];
   }, { capture: true });
-  canvas.addEventListener('touchstart', e => { if (onBurger) e.preventDefault(); }, { passive: false });
+  // controllo anche qui (alcuni browser mandano touchstart prima di pointerdown): sul panino la pagina non scorre
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1 && onArea(e.touches[0])) { onBurger = true; e.preventDefault(); }
+  }, { passive: false });
   canvas.addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse' && !e.buttons && stack) canvas.style.cursor = pick(e) >= 0 ? 'grab' : '';
+    if (e.pointerType === 'mouse' && !e.buttons && stack) canvas.style.cursor = onArea(e) ? 'grab' : openTarget ? 'zoom-out' : '';
   });
   canvas.addEventListener('pointerup', e => {
     const tap = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6;
     down = null;
-    if (!tap || !onBurger) return;
+    if (!tap) return;
+    if (!onBurger) { if (openTarget) setOpen(false); return; } // tocco nel vuoto: si richiude
     if (!openTarget) return setOpen(true);
     const i = pick(e);
     if (i >= 0) setFocus(i === focus ? -1 : i);
