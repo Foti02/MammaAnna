@@ -114,6 +114,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin-top: 1.4rem; padding: 1.4rem; border-radius: var(--r); border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(var(--fg), .08), rgba(var(--fg), .02));
 }
+.card-photo { float: right; width: 96px; height: 96px; margin: 0 0 .6rem 1rem; border-radius: 50%; object-fit: cover; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .6); }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
 .card h2 { font-size: 2rem; }
 .price { margin: 0; color: var(--mustard); font-weight: 700; }
@@ -173,7 +174,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu-nav a { flex: none; text-decoration: none; padding: .45rem .95rem; border-radius: 999px; font-size: .9rem; font-weight: 500; color: var(--muted); border: 1px solid transparent; }
 .menu-nav a.on { color: var(--ink); background: var(--cream); }
 .menu-cat { padding: 2rem 0 1rem; border-bottom: 1px solid var(--line); }
-.menu-cat h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.cat-head { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 5 / 2; max-height: 260px; width: 100%; background: var(--ink-2); }
+.cat-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cat-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(20, 13, 9, .78)); }
+.menu-cat h3 { position: absolute; left: 1.2rem; bottom: 1rem; z-index: 1; color: #fff8ec; font-size: clamp(1.8rem, 3.4vw, 2.6rem); text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
+.dish { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.dish.has-photo { grid-template-columns: 84px minmax(0, 1fr); }
+.dish-img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .5); transition: transform .3s; }
+.dish:hover .dish-img { transform: scale(1.08) rotate(-4deg); }
 .menu-note { color: var(--muted); margin: .4rem 0 0; font-style: italic; }
 .dishes { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1.1rem 3rem; }
 .dish-row { display: flex; align-items: baseline; gap: .6rem; }
@@ -190,12 +198,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .allergens p { margin: .4rem 0; }
 
 /* ---------- storia ---------- */
-.story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.story-grid { display: grid; grid-template-columns: 1.1fr repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
 .story-lead { grid-column: 1 / -1; font: 400 clamp(1.3rem, 2.4vw, 1.9rem)/1.35 var(--serif); max-width: 40ch; margin: 0 0 1.5rem; }
 .fact { padding: 1.6rem; border-radius: var(--r); border: 1px solid var(--line); background: linear-gradient(170deg, rgba(242, 165, 28, .08), transparent 60%); }
 .fact-n { font: italic 600 2.4rem var(--serif); color: var(--tomato); }
 .fact h3 { font-size: 1.45rem; margin: .5rem 0 .6rem; }
 .fact p { margin: 0; color: var(--muted); }
+.story-photo { min-height: 320px; margin: 0; border-radius: var(--r); overflow: hidden; position: relative; }
+.story-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.story-photo figcaption { position: absolute; left: 1rem; bottom: 1rem; color: #fff8ec; font: italic 600 1.2rem var(--serif); text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+.gallery { margin-top: 1.2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.gallery img { width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; border-radius: var(--r); display: block; }
 .reviews { margin-top: 4rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
 .reviews-title { grid-column: 1 / -1; font-size: 2rem; }
 .review { margin: 0; padding: 1.6rem; border-radius: var(--r); background: var(--ink-2); }
@@ -237,6 +250,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card { order: 1; }
   .tag { font-size: .72rem; padding: .22rem .55rem; }
   .story-grid, .reviews, .visit { grid-template-columns: 1fr; }
+  .story-photo { aspect-ratio: 4 / 5; }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dish.has-photo { grid-template-columns: 68px minmax(0, 1fr); }
+  .dish-img { width: 68px; height: 68px; }
   .search { flex-basis: 100%; margin: 0; }
   .dock {
     display: flex; gap: .6rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;

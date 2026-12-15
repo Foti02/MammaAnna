@@ -1,6 +1,8 @@
 import { menu, panini } from './menu.js';
+import { photos } from './photos.js';
 
 const $ = s => document.querySelector(s);
+const photo = (src, alt, cls) => Object.assign(document.createElement('img'), { src, alt, className: cls, loading: 'lazy', decoding: 'async', width: 360, height: 360 });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 $('#year').textContent = new Date().getFullYear();
 
@@ -11,7 +13,7 @@ function applyTheme(t) {
   themeBtn.setAttribute('aria-label', t === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
   document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#140d09' : '#f6eee2';
 }
-applyTheme(root.dataset.theme || 'dark');
+applyTheme(root.dataset.theme || 'light');
 themeBtn.onclick = () => {
   const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
   applyTheme(t);
@@ -47,6 +49,9 @@ function select(p) {
   $('#p-name').textContent = p.name;
   $('#p-price').textContent = p.price ?? 'Prezzo in sala';
   $('#p-desc').textContent = p.desc;
+  const src = photos[`${p.cat}/${p.name}`], img = $('#p-photo');
+  img.hidden = !src;
+  if (src) { img.src = src; img.alt = `Foto del panino ${p.name}`; }
   $('#p-inside').replaceChildren(...['pane-sotto', ...p.layers, 'pane-sopra'].map(k => el('li', null, labelOf(k))));
   viewer?.show(p);
   setToggle(false);
@@ -81,21 +86,26 @@ for (const c of menu) {
   nav.append(Object.assign(el('a', null, c.title), { href: '#' + c.id }));
   const sec = el('section', 'menu-cat');
   sec.id = c.id;
-  sec.append(el('h3', null, c.title));
+  const head = el('div', 'cat-head');
+  head.append(Object.assign(photo(`assets/foto/categorie/${c.id}.webp`, '', 'cat-img'), { width: 1400, height: 560 }), el('h3', null, c.title));
+  sec.append(head);
   if (c.note) sec.append(el('p', 'menu-note', c.note));
   const ul = el('ul', 'dishes');
   for (const it of c.items) {
-    const li = el('li', 'dish');
+    const li = el('li', 'dish'), src = photos[`${c.id}/${it.name}`];
+    if (src) { li.classList.add('has-photo'); li.append(photo(src, `Foto: ${it.name}`, 'dish-img')); }
+    const txt = el('div', 'dish-txt');
     li.dataset.q = norm(`${it.name} ${it.desc ?? ''} ${c.title}`);
     const row = el('div', 'dish-row');
     row.append(el('span', 'dish-name', it.name + (it.frozen ? '*' : '')), el('span', 'dots'), el('span', 'dish-price', it.price ?? '—'));
-    li.append(row);
-    if (it.star) li.append(el('span', 'badge', it.star));
-    if (it.desc) li.append(el('p', 'dish-desc', it.desc));
+    txt.append(row);
+    if (it.star) txt.append(el('span', 'badge', it.star));
+    if (it.desc) txt.append(el('p', 'dish-desc', it.desc));
+    li.append(txt);
     if (it.layers) {
       const b = el('button', 'see3d', 'Guardalo aperto in 3D');
       b.onclick = () => { select(panini.find(p => p.name === it.name)); $('#panini').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => viewer?.isOpen() || viewer?.toggle(), 700); };
-      li.append(b);
+      txt.append(b);
     }
     ul.append(li);
   }
