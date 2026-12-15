@@ -27,6 +27,16 @@ try { order = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const allItems = new Map(menu.flatMap(c => c.items.map(it => [`${c.id}/${it.name}`, { ...it, cat: c.title }])));
 for (const k of Object.keys(order)) if (!allItems.has(k) || !(order[k] > 0)) delete order[k];
 
+// ---------- foto ingrandita ----------
+const zoomDlg = $('#zoom');
+function zoom(src, name) {
+  $('#zoom-img').src = src.replace('/piatti/', '/piatti/grandi/');
+  $('#zoom-img').alt = `Foto: ${name}`;
+  $('#zoom-cap').textContent = name;
+  zoomDlg.showModal();
+}
+zoomDlg.addEventListener('click', () => zoomDlg.close()); // un tocco ovunque chiude
+
 // ---------- panini 3D ----------
 let viewer = null, labelOf = k => k, current = null, cat = 'panini-terra';
 const toggleBtn = $('#p-toggle');
@@ -59,9 +69,9 @@ function select(p) {
   const pc = $('#p-pick');
   pc.value = `${p.cat}/${p.name}`;
   pc.checked = !!order[pc.value];
-  const src = photos[`${p.cat}/${p.name}`], img = $('#p-photo');
-  img.hidden = !src;
-  if (src) { img.src = src; img.alt = `Foto del panino ${p.name}`; }
+  const src = photos[`${p.cat}/${p.name}`], img = $('#p-photo'), zb = $('#p-photo-btn');
+  zb.hidden = !src;
+  if (src) { img.src = src; img.alt = `Foto del panino ${p.name}`; zb.onclick = () => zoom(src, p.name); zb.setAttribute('aria-label', `Ingrandisci la foto di ${p.name}`); }
   $('#p-inside').replaceChildren(...['pane-sotto', ...p.layers, 'pane-sopra'].map(k => el('li', null, labelOf(k, { ...p, bunStyle: p.bun || (p.cat === 'panini-mare' ? 'filone' : 'sesamo') }))));
   viewer?.show(p);
   setToggle(false);
@@ -128,7 +138,6 @@ $('#order-clear').onclick = () => { order = {}; saveOrder(); };
 
 // ---------- menù ----------
 const nav = $('#menu-nav'), body = $('#menu-body');
-const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 for (const c of menu) {
   nav.append(Object.assign(el('a', null, c.title), { href: '#' + c.id }));
@@ -141,9 +150,16 @@ for (const c of menu) {
   const ul = el('ul', 'dishes');
   for (const it of c.items) {
     const li = el('li', 'dish'), src = photos[`${c.id}/${it.name}`];
-    if (src) { li.classList.add('has-photo'); li.append(photo(src, `Foto: ${it.name}`, 'dish-img')); }
+    if (src) {
+      li.classList.add('has-photo');
+      const zb = el('button', 'zoom-btn');
+      zb.type = 'button';
+      zb.setAttribute('aria-label', `Ingrandisci la foto: ${it.name}`);
+      zb.onclick = () => zoom(src, it.name);
+      zb.append(photo(src, `Foto: ${it.name}`, 'dish-img'));
+      li.append(zb);
+    }
     const txt = el('div', 'dish-txt');
-    li.dataset.q = norm(`${it.name} ${it.desc ?? ''} ${c.title}`);
     const row = el('div', 'dish-row');
     const key = `${c.id}/${it.name}`, pick = el('label', 'pick');
     const cb = Object.assign(document.createElement('input'), { type: 'checkbox', value: key });
@@ -167,16 +183,6 @@ for (const c of menu) {
 
 saveOrder();
 
-$('#menu-search').addEventListener('input', e => {
-  const q = norm(e.target.value.trim());
-  let any = false;
-  body.querySelectorAll('.menu-cat').forEach(sec => {
-    let n = 0;
-    sec.querySelectorAll('.dish').forEach(d => { const ok = !q || d.dataset.q.includes(q); d.hidden = !ok; n += ok; });
-    sec.hidden = !n; any ||= n > 0;
-  });
-  $('#menu-empty').hidden = any;
-});
 
 // categoria attiva evidenziata nella barra
 const links = [...nav.querySelectorAll('a')];

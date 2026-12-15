@@ -78,7 +78,7 @@
         </div>
 
         <article class="card" id="panino-card" aria-live="polite">
-          <img class="card-photo" id="p-photo" alt="" width="360" height="360" hidden>
+          <button class="zoom-btn card-photo" id="p-photo-btn" type="button" hidden><img id="p-photo" alt="" width="360" height="360"></button>
           <div class="card-head">
             <h2 id="p-name">Zio Michele</h2>
             <p class="price" id="p-price"></p>
@@ -105,14 +105,9 @@
       <div class="section-head">
         <p class="eyebrow">Tutto su una pagina</p>
         <h2 id="menu-title">Il menù</h2>
-        <label class="search">
-          <span class="sr">Cerca nel menù</span>
-          <input type="search" id="menu-search" placeholder="Cerca: bufala, tonno, IPA…" autocomplete="off">
-        </label>
       </div>
       <nav class="menu-nav" id="menu-nav" aria-label="Categorie del menù"></nav>
       <div class="menu-body" id="menu-body"></div>
-      <p class="empty" id="menu-empty" hidden>Nessun piatto trovato. Prova con un'altra parola.</p>
       <aside class="allergens">
         <h3>Allergeni</h3>
         <p>Nei nostri piatti possono esserci cereali con glutine, crostacei, uova, pesce, arachidi, soia, latte, frutta a guscio, sedano, senape, sesamo, solfiti, lupini e molluschi. Se hai allergie o intolleranze dillo al personale di sala.</p>
@@ -212,6 +207,14 @@
     <a class="btn btn-hot" href="tel:+3908311564426">Chiama e prenota</a>
     <button class="btn prendo" type="button" data-open-order>Prendo… 📒 <span class="count" hidden>0</span></button>
   </div>
+
+  <dialog class="zoom" id="zoom" aria-label="Foto ingrandita">
+    <figure>
+      <img id="zoom-img" alt="">
+      <figcaption id="zoom-cap"></figcaption>
+    </figure>
+    <button class="x" type="button" data-close aria-label="Chiudi">✕</button>
+  </dialog>
 
   <dialog class="order" id="order" aria-labelledby="order-title">
     <div class="order-in">

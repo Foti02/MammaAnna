@@ -522,7 +522,6 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
-  canvas.style.touchAction = 'pan-y'; // fuori dal panino il dito scorre la pagina
   host.prepend(canvas);
   const tags = document.createElement('div');
   tags.className = 'tags'; tags.setAttribute('aria-hidden', 'true');
@@ -569,6 +568,9 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
   camera.position.set(0, 2.4, 6);
   const controls = new OrbitControls(camera, canvas);
+  // dopo OrbitControls, che altrimenti blocca lo scorrimento su tutto il riquadro:
+  // fuori dal panino il dito scorre la pagina, sul panino lo blocca touchstart più sotto
+  canvas.style.touchAction = 'pan-y';
   Object.assign(controls, { enablePan: false, enableZoom: false, enableDamping: true, autoRotate: !reduced, autoRotateSpeed: 1.2, minPolarAngle: .35, maxPolarAngle: 1.75 });
 
   let stack = null, outgoing = [], open = 0, openTarget = 0, openFrom = 0, openStart = 0, focus = -1;
