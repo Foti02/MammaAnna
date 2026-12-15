@@ -52,7 +52,7 @@ function select(p) {
   const src = photos[`${p.cat}/${p.name}`], img = $('#p-photo');
   img.hidden = !src;
   if (src) { img.src = src; img.alt = `Foto del panino ${p.name}`; }
-  $('#p-inside').replaceChildren(...['pane-sotto', ...p.layers, 'pane-sopra'].map(k => el('li', null, labelOf(k))));
+  $('#p-inside').replaceChildren(...['pane-sotto', ...p.layers, 'pane-sopra'].map(k => el('li', null, labelOf(k, { ...p, bunStyle: p.bun || (p.cat === 'panini-mare' ? 'filone' : 'sesamo') }))));
   viewer?.show(p);
   setToggle(false);
 }

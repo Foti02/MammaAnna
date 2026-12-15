@@ -85,38 +85,146 @@ function tex(src, rx = 1, ry = rx) {
 }
 
 // ---------- forme base ----------
-function bun(top) {
+// tipi di pane visti nelle foto: brioche lucida al sesamo, panino liscio, filone lungo (panini di mare)
+const BUNS = {
+  sesamo: { crust: '#96430f', side: '#db8a3c', coat: .85, rough: .5, seeds: 90, dome: .78 },
+  liscio: { crust: '#ad6425', side: '#e4a85c', coat: .55, rough: .55, seeds: 0, dome: .72 },
+  filone: { crust: '#b97a35', side: '#e3bb7f', coat: .05, rough: .78, seeds: 0, dome: .52, flour: true },
+};
+const hash = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
+
+// coltello piantato in cima, come vengono serviti al tavolo
+function knife() {
+  const wood = new THREE.MeshPhysicalMaterial({ color: '#7b4524', roughness: .45, clearcoat: .6, bumpMap: tex('grinze', 1, 4), bumpScale: 2 });
+  const steel = new THREE.MeshStandardMaterial({ color: '#dfe3e8', metalness: 1, roughness: .2 });
+  const handle = mesh(new THREE.CapsuleGeometry(.065, .5, 6, 16).scale(1, 1, .55), wood); handle.position.y = 1.32;
+  const bolster = mesh(new THREE.BoxGeometry(.13, .05, .075), steel); bolster.position.y = 1.02;
+  const blade = mesh(new THREE.BoxGeometry(.11, .75, .012), steel); blade.position.y = .64;
+  const rivets = [1.2, 1.42].map(y => { const r = mesh(new THREE.CylinderGeometry(.018, .018, .08, 12).rotateX(Math.PI / 2), steel); r.position.y = y; return r; });
+  const g = grp(handle, bolster, blade, ...rivets);
+  g.rotation.z = .05; g.position.x = .06;
+  return g;
+}
+
+function bun(top, style = 'sesamo') {
+  const S = BUNS[style] || BUNS.sesamo, D = S.dome;
   const V = (x, y) => new THREE.Vector2(x, y), pts = [];
   if (top) {
     pts.push(V(.001, 0), V(1.1, 0), V(1.19, .04), V(1.22, .13));
-    for (let i = 1; i <= 22; i++) { const a = i / 22 * Math.PI / 2; pts.push(V(Math.max(1.22 * Math.cos(a), .001), .13 + .72 * Math.sin(a) ** .85)); }
+    for (let i = 1; i <= 22; i++) { const a = i / 22 * Math.PI / 2; pts.push(V(Math.max(1.22 * Math.cos(a), .001), .13 + D * Math.sin(a) ** .85)); }
   } else pts.push(V(.001, 0), V(1.08, 0), V(1.17, .04), V(1.2, .15), V(1.18, .3), V(1.12, .38), V(1, .4), V(.001, .4));
   const geo = new THREE.LatheGeometry(pts, 96);
   const ph = R() * 9, kf = th => 1 + .022 * Math.sin(th * 3 + ph) + .012 * Math.sin(th * 7 + ph * 2), hf = th => 1 + .05 * Math.sin(th * 2 + ph);
   displace(geo, (v, rr, th) => { const k = kf(th); v.x *= k; v.z *= k; if (top) v.y *= hf(th); });
-  const crust = C('#9c4a14'), side = C('#e0a252'), crumb = C('#f3dcae');
-  paint(geo, (c, x, y) => {
+  const crust = C(S.crust), side = C(S.side), crumb = C('#f3dcae'), flour = C('#fbf6ea');
+  paint(geo, (c, x, y, z) => {
     if (top ? y < .005 : y > .395) return c.copy(crumb);
     c.copy(side).lerp(crust, top ? Math.min(1, (y - .06) / .45) : .25 + (.4 - y) * .8);
+    if (S.flour && top && y > .25) c.lerp(flour, hash(x, z) > .72 ? .45 : .06); // farina sul filone
   });
   geo.computeVertexNormals();
   const g = grp(mesh(geo, new THREE.MeshPhysicalMaterial({
-    vertexColors: true, side: THREE.DoubleSide, roughness: .55, bumpMap: tex('pori', 12, 3), bumpScale: 1.5,
-    clearcoat: top ? .5 : .1, clearcoatRoughness: .4, sheen: .35, sheenRoughness: .6, sheenColor: C('#c97a2c') })));
-  if (top) {
+    vertexColors: true, side: THREE.DoubleSide, roughness: S.rough, bumpMap: tex('pori', 12, 3), bumpScale: 1.5,
+    clearcoat: top ? S.coat : .1, clearcoatRoughness: .4, sheen: .35, sheenRoughness: .6, sheenColor: C('#c97a2c') })));
+  if (top && S.seeds) {
     const sg = new THREE.SphereGeometry(.033, 8, 6); sg.scale(1, .42, .62);
-    const n = 80, seeds = new THREE.InstancedMesh(sg, std('#f6e8c2', .45), n);
+    const n = S.seeds, seeds = new THREE.InstancedMesh(sg, std('#f6e8c2', .45), n);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), nv = new THREE.Vector3(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
     for (let i = 0; i < n; i++) {
-      const a = .3 + Math.sqrt(R()) * (Math.PI / 2 - .32), f = R() * TAU, rr = 1.22 * Math.cos(a), y = .13 + .72 * Math.sin(a) ** .85;
+      const a = .3 + Math.sqrt(R()) * (Math.PI / 2 - .32), f = R() * TAU, rr = 1.22 * Math.cos(a), y = .13 + D * Math.sin(a) ** .85;
       p.set(rr * Math.cos(f) * kf(f), y * hf(f) + .004, rr * Math.sin(f) * kf(f));
-      nv.set(p.x / 1.49, (y - .13) / .52, p.z / 1.49).normalize();
+      nv.set(p.x / 1.49, (y - .13) / (D * D), p.z / 1.49).normalize();
       q.setFromUnitVectors(up, nv).multiply(q2.setFromAxisAngle(up, R() * TAU));
       seeds.setMatrixAt(i, m.compose(p, q, one));
     }
     g.add(seeds);
   }
+  if (top) g.add(knife());
   return g;
+}
+
+// salsa a zig-zag, come la stendono sopra la carne
+function drizzle(color, { n = 6, r = .92, thick = .032 } = {}) {
+  const pts = [], ph = R() * 9;
+  for (let i = 0; i <= n * 8; i++) {
+    const t = i / (n * 8), x = (t * 2 - 1) * r, k = Math.sqrt(Math.max(0, 1 - (x / r) ** 2));
+    pts.push(new THREE.Vector3(x, .06 + .02 * Math.sin(t * 17 + ph), Math.sin(t * n * Math.PI + ph) * r * .85 * k));
+  }
+  const m = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 28, thick, 8, false), glossy(color));
+  const g = grp(m); g.rotation.y = R() * TAU;
+  return g;
+}
+
+// tagliere con carta stampata (terra) o barchetta di legno (mare)
+function woodCanvas() {
+  if (texCache.legno) return texCache.legno;
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'); g.fillStyle = '#9b6639'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 90; i++) {
+    const y0 = Math.random() * S, a = Math.random() * .25;
+    g.strokeStyle = Math.random() < .5 ? `rgba(60,30,12,${a})` : `rgba(230,180,120,${a * .6})`; g.lineWidth = 1 + Math.random() * 3;
+    g.beginPath(); for (let x = 0; x <= S; x += 16) g.lineTo(x, y0 + Math.sin(x / 60 + i) * 6); g.stroke();
+  }
+  return texCache.legno = cv;
+}
+function paperCanvas() {
+  if (texCache.carta) return texCache.carta;
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'); g.fillStyle = '#f7f2e8'; g.fillRect(0, 0, S, S);
+  g.translate(S / 2, S / 2); g.rotate(-.35); g.fillStyle = 'rgba(70,45,30,.5)'; g.textAlign = 'center';
+  for (let r = -6; r <= 6; r++) for (let c = -3; c <= 3; c++) {
+    const x = c * 220 + (r % 2) * 110, y = r * 80;
+    g.font = 'italic 600 26px Georgia, serif'; g.fillText("Mamm'Anna", x, y);
+    g.font = '600 10px sans-serif'; g.fillText('PIZZERIA · BIRRERIA', x, y + 16);
+  }
+  return texCache.carta = cv;
+}
+const colorTex = (cv, rx, ry) => { const t = tex(cv, rx, ry); t.colorSpace = THREE.SRGBColorSpace; return t; };
+function base(long) {
+  const wood = new THREE.MeshStandardMaterial({ map: colorTex(woodCanvas(), long ? 2 : 1, 1), roughness: .62 });
+  const g = new THREE.Group();
+  if (!long) {
+    const b = mesh(new THREE.CylinderGeometry(1.8, 1.8, .14, 72), wood); b.position.y = -.095;
+    g.add(b);
+  } else {
+    const lens = (k) => { const sh = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, z = Math.sin(a); sh[i ? 'lineTo' : 'moveTo'](2.75 * k * Math.cos(a), 1.2 * k * z * Math.abs(z) ** .25); } return sh; };
+    const wall = lens(1); wall.holes.push(lens(.88));
+    const walls = mesh(new THREE.ExtrudeGeometry(wall, { depth: .42, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2 }).rotateX(-Math.PI / 2), wood);
+    const floor = mesh(new THREE.ExtrudeGeometry(lens(.9), { depth: .06, bevelEnabled: false }).rotateX(-Math.PI / 2), wood);
+    walls.position.y = floor.position.y = -.16;
+    g.add(walls, floor);
+  }
+  const pg = new THREE.PlaneGeometry(2.9, 2.9, 24, 24).rotateX(-Math.PI / 2).rotateY(.4);
+  displace(pg, (v, rr) => { v.y = .012 * Math.sin(v.x * 3) * Math.sin(v.z * 4) + Math.max(0, rr - 1.35) * (long ? .5 : .08); });
+  if (long) pg.scale(1.55, 1, .85);
+  pg.computeVertexNormals();
+  const paper = mesh(pg, new THREE.MeshStandardMaterial({ map: colorTex(paperCanvas(), 1, 1), roughness: .9, side: THREE.DoubleSide }));
+  paper.position.y = long ? -.08 : -.008;
+  g.add(paper);
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return g;
+}
+
+// filone: allunga lo strato senza deformare i pezzi piccoli (cubetti, polpette...)
+const SX = 1.7, SZ = .82;
+function stretchLong(node) {
+  node.updateMatrixWorld(true);
+  const inv = node.matrixWorld.clone().invert(), m = new THREE.Matrix4(), im = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), meshes = [];
+  node.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    m.multiplyMatrices(inv, o.matrixWorld);
+    if (o.isInstancedMesh) {
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); im.premultiply(m).decompose(p, q, s); p.x *= SX; p.z *= SZ; o.setMatrixAt(i, im.compose(p, q, s)); }
+      o.instanceMatrix.needsUpdate = true;
+    } else {
+      o.geometry.applyMatrix4(m).computeBoundingSphere();
+      const bs = o.geometry.boundingSphere;
+      if (bs.radius > .7) o.geometry.scale(SX, 1, SZ);
+      else o.geometry.translate(bs.center.x * (SX - 1), 0, bs.center.z * (SZ - 1));
+    }
+    o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1);
+    node.add(o);
+  }
 }
 
 // disco con bordo irregolare: carne, pomodoro, verdure grigliate
@@ -312,18 +420,27 @@ const ovals = (rim, flesh, n = 3) => {
   }
   return g;
 };
-const steak = (light, darkC, r = 1.02) => { const a = C(light), d = C(darkC); return slab(r, .16, { cap: (c, x, y, z) => c.copy(a).lerp(d, grill(x, z) ? .85 : .1 * Math.sin(x * 9) ** 2), side: light, sx: 1.12, rough: .6 }); };
+// tranci di pesce: due pezzi spessi invece di un disco unico, come nelle foto
+const steak = (light, darkC, r = .58) => {
+  const a = C(light), d = C(darkC), g = new THREE.Group();
+  for (const sgn of [-1, 1]) {
+    const p = slab(r, .2, { cap: (c, x, y, z) => c.copy(a).lerp(d, grill(x, z, 4) ? .85 : .1 * Math.sin(x * 9) ** 2), side: light, sx: 1.3, wob: .08, rough: .6 });
+    p.position.set(sgn * .48, 0, sgn * .12); p.rotation.y = sgn * .3 + R() * .3;
+    g.add(p);
+  }
+  return g;
+};
 const crumbs = (color, color2, n = 40, size = .08) => pieces(color, n, { size, color2, spread: .9, h: .06 });
 
 // ---------- ingredienti ----------
 // h = spessore nel panino chiuso (unità 3D)
 const INGR = {
-  'pane-sotto': { label: 'Pane', h: .4, make: () => bun(false) },
-  'pane-sopra': { label: 'Pane al sesamo', h: .85, make: () => bun(true) },
+  'pane-sotto': { label: 'Pane', h: .4, make: it => bun(false, it.bunStyle) },
+  'pane-sopra': { label: it => ({ sesamo: 'Pane al sesamo', liscio: 'Pane morbido', filone: 'Filone di pane' })[it.bunStyle] || 'Pane', h: .85, make: it => bun(true, it.bunStyle) },
   scottona: { label: 'Burger di scottona 200 g', h: .3, make: () => patty('#4f2a17', '#1f0d06') },
   angus: { label: 'Burger di Angus 200 g', h: .3, make: () => patty('#43220f', '#170904') },
   'pollo-fritto': { label: 'Pollo fritto', h: .3, make: () => patty('#cf8c34', '#8a4c12', { bump: .05, freq: 11 }) },
-  polpette: { label: 'Polpette della nonna', h: .5, make: () => blobs('#6a3518', 5, { size: .36, spread: .62, squash: .78, bump: .08, rough: .8 }) },
+  polpette: { label: 'Polpette della nonna', h: .66, make: () => blobs('#5c2c15', 4, { size: .42, spread: .5, squash: .85, bump: .1, rough: .85 }) },
   'pulled-pork': { label: 'Pulled pork', h: .3, make: () => pieces('#7c3a1b', 90, { geo: new THREE.BoxGeometry(.06, .06, .34), spread: 1, h: .16, color2: '#4a1e0c', rough: .6 }) },
   bacon: { label: 'Bacon croccante', h: .14, make: () => bacon() },
   cheddar: { label: 'Cheddar', h: .04, make: () => slice('#f29d1c') },
@@ -333,12 +450,12 @@ const INGR = {
   stracciatella: { label: 'Stracciatella pugliese', h: .16, make: () => blobs('#fffaf0', 24, { size: .15, spread: .95, squash: .55, bump: .25, shine: true }) },
   burrata: { label: 'Burratina pugliese', h: .5, make: () => blobs('#fbf6ea', 1, { size: .62, squash: .7, bump: .06, shine: true }) },
   'burrata-affumicata': { label: 'Burrata affumicata', h: .5, make: () => blobs('#ecd5b0', 1, { size: .62, squash: .7, bump: .06, shine: true }) },
-  'salsa-cheddar': { label: 'Salsa cheddar', h: .05, make: () => sauce('#f3a11f') },
-  'salsa-mammanna': { label: "Salsa Mamm'Anna", h: .05, make: () => sauce('#e99a62') },
-  bbq: { label: 'Salsa BBQ', h: .05, make: () => sauce('#5a190b') },
-  maionese: { label: 'Maionese', h: .05, make: () => sauce('#f6edcb') },
+  'salsa-cheddar': { label: 'Salsa cheddar', h: .08, make: () => grp(sauce('#f3a11f', { r: .85 }), drizzle('#f5a822')) },
+  'salsa-mammanna': { label: "Salsa Mamm'Anna", h: .08, make: () => grp(sauce('#e99a62', { r: .85 }), drizzle('#eea56c')) },
+  bbq: { label: 'Salsa BBQ', h: .08, make: () => grp(sauce('#5a190b', { r: .8 }), drizzle('#6e2110')) },
+  maionese: { label: 'Maionese', h: .08, make: () => grp(sauce('#f6edcb', { r: .8, drips: 3 }), drizzle('#faf3da')) },
   tartara: { label: 'Salsa tartara', h: .05, make: () => grp(sauce('#efe6c4'), crumbs('#5f7f3a', '#8aa65a', 25, .04)) },
-  'pepe-nero': { label: 'Salsa al pepe nero', h: .05, make: () => grp(sauce('#dccdb0'), crumbs('#1d1712', '#3a2e24', 50, .03)) },
+  'pepe-nero': { label: 'Salsa al pepe nero', h: .05, make: () => grp(sauce('#dccdb0'), crumbs('#1d1712', '#3a2e24', 50, .03), drizzle('#ece2ca', { thick: .04 })) },
   pesto: { label: 'Pesto al basilico', h: .05, make: () => sauce('#4d8a2c', { drips: 3 }) },
   pistacchio: { label: 'Crema di pistacchio', h: .08, make: () => grp(sauce('#a7b84a'), crumbs('#6f9a2c', '#c2b265', 30, .07)) },
   'olio-peperoncino': { label: 'Olio al peperoncino', h: .04, make: () => sauce('#d9401a', { opacity: .8, drips: 5 }) },
@@ -363,25 +480,25 @@ const INGR = {
   iceberg: { label: 'Iceberg', h: .12, make: () => leaf('#a9d672', { freq: 7, amp: .1, layers: 3 }) },
   insalata: { label: 'Insalata', h: .1, make: () => leaf('#6fb33c', { freq: 11 }) },
   'patata-dolce': { label: 'Stick di patata dolce', h: .2, make: () => pieces('#e57a2a', 12, { geo: new THREE.BoxGeometry(.13, .13, 1), size: .13, spread: .5, h: .1, color2: '#c9601b', flat: true, rough: .7 }) },
-  crocchette: { label: 'Crocchette di patate', h: .32, make: () => pieces('#d9993b', 4, { geo: new THREE.CapsuleGeometry(.16, .55, 6, 14).rotateZ(Math.PI / 2), size: .32, spread: .55, h: 0, color2: '#c27a24', flat: true, rough: .85 }) },
+  crocchette: { label: 'Crocchette di patate', h: .4, make: () => blobs('#d99a3c', 5, { size: .2, spread: .55, squash: .9, bump: .25, rough: .9 }) },
   'patate-rondelle': { label: 'Patate al forno', h: .14, make: () => { const g = new THREE.Group(), a = C('#ecc062'), b = C('#c58a35'); for (let i = 0; i < 6; i++) { const s = slab(.34, .07, { cap: (c, x, y, z, rr) => c.copy(rr > .3 ? b : a), side: '#b9802f' }), ang = i / 6 * TAU; s.position.set(Math.cos(ang) * .6, (i % 2) * .05, Math.sin(ang) * .6); g.add(s); } return g; } },
   mortadella: { label: 'Mortadella', h: .22, make: () => folds('#f2a6a3', '#fff0ea', 3) },
   capocollo: { label: 'Capocollo di Martina Franca', h: .22, make: () => folds('#a73a43', '#f3d7cf', 3) },
   uovo: { label: 'Uovo', h: .16, make: () => egg() },
-  'fiori-zucca': { label: 'Fiori di zucca in pastella', h: .3, make: () => blobs('#e2a648', 3, { size: .3, spread: .5, squash: .6, bump: .2, stretch: 2.2, rough: .85 }) },
+  'fiori-zucca': { label: 'Fiori di zucca in pastella', h: .55, make: () => blobs('#c99a3f', 3, { size: .3, spread: .5, squash: .9, bump: .3, rough: .9 }) },
   polpo: { label: 'Polpo alla griglia', h: .26, make: () => tentacles() },
   gamberi: { label: 'Gamberi alla griglia', h: .22, make: () => shrimps(5) },
   'gamberetti-fritti': { label: 'Gamberetti fritti', h: .22, make: () => shrimps(6, { fried: true }) },
   'tonno-tartare': { label: 'Tartare di tonno', h: .22, make: () => pieces('#9c1430', 70, { size: .14, h: .1, color2: '#c32a45', shine: true }) },
   'salmone-tartare': { label: 'Tartare di salmone', h: .22, make: () => pieces('#f2804f', 70, { size: .14, h: .1, color2: '#ffab80', shine: true }) },
-  'tonno-grigliato': { label: 'Tonno grigliato', h: .16, make: () => steak('#b8646a', '#4b2219', .95) },
-  'pesce-spada': { label: 'Pesce spada grigliato', h: .16, make: () => steak('#ecdcc6', '#6b4426') },
+  'tonno-grigliato': { label: 'Tonno grigliato', h: .2, make: () => steak('#b8646a', '#4b2219') },
+  'pesce-spada': { label: 'Pesce spada grigliato', h: .2, make: () => steak('#ecdcc6', '#6b4426') },
   zucchine: { label: 'Zucchine grigliate', h: .1, make: () => ovals('#3e7a25', '#e4e8b7') },
   melanzane: { label: 'Melanzane grigliate', h: .1, make: () => ovals('#3a1c3f', '#dcc493') },
   olive: { label: 'Olive taggiasche', h: .1, make: () => pieces('#3b2830', 22, { geo: new THREE.SphereGeometry(.07, 10, 8), size: .1, h: .03, color2: '#5b4a2a', shine: true }) },
   tarallo: { label: 'Tarallo sbriciolato', h: .08, make: () => crumbs('#e2b46a', '#b9853d', 45, .09) },
 };
-export const ingredientLabel = k => INGR[k]?.label ?? k;
+export const ingredientLabel = (k, item) => { const l = INGR[k]?.label ?? k; return typeof l === 'function' ? l(typeof item === 'object' ? item : {}) : l; };
 
 // ---------- viewer ----------
 const ease = {
@@ -429,7 +546,7 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
   gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(.55, 'rgba(0,0,0,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
   const shadow = mesh(new THREE.PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-  shadow.position.y = -.01;
+  shadow.position.y = -.17;
   scene.add(shadow);
 
   // briciole che saltano fuori quando il panino si apre
@@ -468,10 +585,15 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
   function build(item) {
     seed = [...item.name].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483646 + 1;
     const root = new THREE.Group(), keys = ['pane-sotto', ...item.layers, 'pane-sopra'];
+    item.bunStyle = item.bun || (item.cat === 'panini-mare' ? 'filone' : 'sesamo');
+    const long = item.bunStyle === 'filone';
+    root.add(base(long));
+    shadow.scale.set(long ? 1.75 : 1.2, 1, long ? 1 : 1.2);
     let y = 0;
     const nodes = keys.map((k, i) => {
       const d = INGR[k], node = new THREE.Group();
-      node.add(d.make());
+      node.add(d.make(item));
+      if (long) stretchLong(node);
       node.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
       node.userData = { rest: y, h: d.h, i, spin: (R() - .5) * .8, sc: 1, f: 0, yaw: 0 };
       y += d.h;
@@ -479,13 +601,13 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
       const tag = document.createElement('span');
       node.userData.side = narrow() || i % 2 === 0 ? 1 : -1; // schermo stretto: tutte a destra
       tag.className = 'tag ' + (node.userData.side > 0 ? 'r' : 'l');
-      tag.textContent = d.label;
+      tag.textContent = ingredientLabel(k, item);
       tags.append(tag);
       node.userData.tag = tag;
       return node;
     });
     scene.add(root);
-    return { root, nodes, height: y, born: clock.elapsedTime };
+    return { root, nodes, height: y, long, born: clock.elapsedTime };
   }
 
   function show(item) {
@@ -579,7 +701,7 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
 
       const tag = u.tag;
       if (e > .02) {
-        v.set(0, y + u.h / 2, 0).addScaledVector(toCam, .9 * u.f).addScaledVector(right, u.side * (narrow() ? 1.25 : 1.45) * u.sc).project(camera);
+        v.set(0, y + u.h / 2, 0).addScaledVector(toCam, .9 * u.f).addScaledVector(right, u.side * (narrow() ? 1.25 : 1.45) * (stack.long ? 1.45 : 1) * u.sc).project(camera);
         const x = Math.min((v.x * .5 + .5) * host.clientWidth, host.clientWidth - tag.offsetWidth * 1.2 - 24);
         tag.style.transform = `translate(${x}px, ${(-v.y * .5 + .5) * host.clientHeight}px)`;
         tag.style.opacity = focus >= 0 && !isF ? .35 : clamp01(e * 1.2 - .2);
@@ -605,10 +727,10 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
     crumbsFx.instanceMatrix.needsUpdate = true;
 
     // inquadratura: si allarga quando il panino si apre
-    const eo = ease.inOut(open), H = stack.height + (n - 1) * GAP * eo;
+    const eo = ease.inOut(open), H = stack.height + .55 + (n - 1) * GAP * eo; // +.55: manico del coltello
     const fov = THREE.MathUtils.degToRad(camera.fov) / 2;
-    const dist = Math.max(H * (.8 - .14 * eo) / Math.tan(fov), 1.9 / (Math.tan(fov) * Math.min(camera.aspect, 1.2)) * (1 + eo * .45), 7);
-    controls.target.set(0, H * .45, 0);
+    const dist = Math.max(H * (.8 - .14 * eo) / Math.tan(fov), 1.9 * (stack.long ? 1.45 : 1) / (Math.tan(fov) * Math.min(camera.aspect, 1.2)) * (1 + eo * .45), 7);
+    controls.target.set(0, H * .43 - .12, 0);
     off.subVectors(camera.position, controls.target).setLength(dist);
     camera.position.copy(controls.target).add(off);
     controls.autoRotate = !reduced && focus < 0;
