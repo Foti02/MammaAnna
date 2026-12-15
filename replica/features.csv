@@ -1,0 +1,15 @@
+feature,area,priority,original,clone,notes
+Menù completo con prezzi,menu,must,14 pagine separate,yes,una pagina con categorie fisse in alto
+Panini in 3D che si aprono al tocco,panini,must,no,yes,16 panini; strati generati dagli ingredienti
+Prenotazione telefonica rapida,prenota,must,link a pagina contatti,yes,barra fissa "Chiama e prenota" su mobile
+Orari e indirizzo,contatti,must,yes,yes,
+Link Maps,contatti,should,no,yes,link esterno; niente iframe (niente cookie)
+Recensioni clienti,social,should,yes,yes,2 recensioni + link Google Maps e Tripadvisor
+Storia del locale,storia,should,timeline segnaposto,yes,timeline finta rimossa
+Specialità Kwak,birre,could,ripetuta 4 volte,yes,una sola volta nella sezione birre
+Dati strutturati Restaurant,seo,must,no,yes,JSON-LD
+Testi alternativi e navigazione da tastiera,accessibilità,must,parziale,yes,
+Font e librerie in locale,privacy,should,no,yes,nessuna chiamata a terzi
+Banner cookie,privacy,could,yes,skip,non serve: niente cookie né statistiche
+Prenotazione online,prenota,could,no,skip,serve un backend
+Traduzione inglese,contenuti,could,GTranslate,skip,da valutare dopo

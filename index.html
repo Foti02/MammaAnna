@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mamm'Anna Brindisi · Pizzeria e Birreria vicino alle Colonne</title>
+  <meta name="description" content="Mamm'Anna, pizzeria e birreria in Via Colonne 32 a Brindisi. Panini gourmet, pizze, pesce e birre alla spina. Aperti tutti i giorni dalle 19:30. Prenota allo 0831 156 4426.">
+  <link rel="canonical" href="https://www.mammanna.it/">
+  <meta name="theme-color" content="#140d09">
+  <meta property="og:type" content="restaurant">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Mamm'Anna · Pizzeria e Birreria a Brindisi">
+  <meta property="og:description" content="Panini gourmet, pizze e birre alla spina a due passi dalle Colonne romane. Tutti i giorni dalle 19:30.">
+  <meta property="og:url" content="https://www.mammanna.it/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 30a24 20 0 0 1 48 0z' fill='%23d98b35'/%3E%3Crect x='6' y='34' width='52' height='7' rx='3.5' fill='%234a2614'/%3E%3Crect x='6' y='31' width='52' height='4' rx='2' fill='%23f2a51c'/%3E%3Cpath d='M8 44h48a4 4 0 0 1-4 8H12a4 4 0 0 1-4-8z' fill='%23d98b35'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Mamm'Anna Pizzeria Birreria",
+    "url": "https://www.mammanna.it/",
+    "telephone": "+39 0831 156 4426",
+    "servesCuisine": ["Pizza", "Panini", "Pesce", "Pugliese"],
+    "priceRange": "€€",
+    "acceptsReservations": "True",
+    "hasMenu": "https://www.mammanna.it/#menu",
+    "address": { "@type": "PostalAddress", "streetAddress": "Via Colonne 32", "postalCode": "72100", "addressLocality": "Brindisi", "addressRegion": "BR", "addressCountry": "IT" },
+    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "19:30", "closes": "23:30" }],
+    "sameAs": ["https://www.facebook.com/mammanna.br", "https://www.instagram.com/mammanna.brindisi/", "https://www.tripadvisor.it/Restaurant_Review-g187875-d23389100-Reviews-Mammanna_Pizzeria_Birreria-Brindisi_Province_of_Brindisi_Puglia.html"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+
+  <header class="top">
+    <a class="brand" href="#" aria-label="Mamm'Anna, torna all'inizio">
+      <span class="brand-name">Mamm'Anna</span>
+      <span class="brand-sub">Pizzeria · Birreria · Brindisi</span>
+    </a>
+    <nav aria-label="Principale">
+      <a href="#panini">Panini 3D</a>
+      <a href="#menu">Menù</a>
+      <a href="#storia">Storia</a>
+      <a href="#contatti">Dove siamo</a>
+    </nav>
+    <a class="btn btn-hot" href="tel:+3908311564426">Prenota un tavolo</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="panini" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Brindisi · a due passi dalle Colonne romane</p>
+        <h1 id="hero-title">Il panino, <em>aperto.</em></h1>
+        <p class="lead">Tocca il panino e guarda cosa c'è dentro, strato per strato. È quello che ti arriva al tavolo.</p>
+
+        <div class="picker">
+          <div class="tabs" role="tablist" aria-label="Tipo di panino">
+            <button role="tab" aria-selected="true" data-cat="panini-terra">Di terra</button>
+            <button role="tab" aria-selected="false" data-cat="panini-mare">Di mare</button>
+          </div>
+          <div class="chips" id="panino-list" aria-label="Scegli il panino"></div>
+        </div>
+
+        <article class="card" id="panino-card" aria-live="polite">
+          <div class="card-head">
+            <h2 id="p-name">Zio Michele</h2>
+            <p class="price" id="p-price"></p>
+          </div>
+          <p class="card-desc" id="p-desc"></p>
+          <ul class="inside" id="p-inside" aria-label="Ingredienti dal basso verso l'alto"></ul>
+          <button class="btn btn-hot" id="p-toggle" aria-pressed="false">Apri il panino</button>
+        </article>
+      </div>
+
+      <div class="stage" id="stage">
+        <p class="stage-hint" id="stage-hint">Tocca il panino per aprirlo · trascina per girarlo</p>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div><span>Panini gourmet</span><span>Pizze</span><span>Birre alla spina</span><span>Fritti</span><span>Pesce del giorno</span><span>Torre da 3 litri</span><span>Panini gourmet</span><span>Pizze</span><span>Birre alla spina</span><span>Fritti</span><span>Pesce del giorno</span><span>Torre da 3 litri</span></div>
+    </div>
+
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="section-head">
+        <p class="eyebrow">Tutto su una pagina</p>
+        <h2 id="menu-title">Il menù</h2>
+        <label class="search">
+          <span class="sr">Cerca nel menù</span>
+          <input type="search" id="menu-search" placeholder="Cerca: bufala, tonno, IPA…" autocomplete="off">
+        </label>
+      </div>
+      <nav class="menu-nav" id="menu-nav" aria-label="Categorie del menù"></nav>
+      <div class="menu-body" id="menu-body"></div>
+      <p class="empty" id="menu-empty" hidden>Nessun piatto trovato. Prova con un'altra parola.</p>
+      <aside class="allergens">
+        <h3>Allergeni</h3>
+        <p>Nei nostri piatti possono esserci cereali con glutine, crostacei, uova, pesce, arachidi, soia, latte, frutta a guscio, sedano, senape, sesamo, solfiti, lupini e molluschi. Se hai allergie o intolleranze dillo al personale di sala.</p>
+        <p>* Alcuni prodotti possono essere surgelati o abbattuti a bordo · Coperto €2</p>
+      </aside>
+    </section>
+
+    <section class="story" id="storia" aria-labelledby="story-title">
+      <div class="section-head">
+        <p class="eyebrow">La nostra storia</p>
+        <h2 id="story-title">Una famiglia <em>nel piatto.</em></h2>
+      </div>
+      <div class="story-grid">
+        <p class="story-lead">Mamm'Anna nasce dall'amore per la famiglia e per Brindisi. In cucina partiamo dalla tradizione di casa, con piatti semplici e ingredienti pugliesi, e ci mettiamo del nostro.</p>
+        <article class="fact">
+          <span class="fact-n">01</span>
+          <h3>Ogni piatto ha un nome di famiglia</h3>
+          <p>Zio Antonio, Zia Maria, Nunna Rosa, Papà Dionisio: nel menù ci sono le persone che ci hanno cresciuto, chiamate come le chiamiamo in dialetto.</p>
+        </article>
+        <article class="fact">
+          <span class="fact-n">02</span>
+          <h3>Il cuore di Brindisi</h3>
+          <p>Siamo in Via Colonne, a pochi passi dalle Colonne romane e dal lungomare. Dopo cena, una passeggiata sul porto.</p>
+        </article>
+        <article class="fact">
+          <span class="fact-n">03</span>
+          <h3>Sette birre alla spina</h3>
+          <p>Dalla Pils italiana alla Tripel belga, anche in torre da 1, 2 o 3 litri da mettere al centro del tavolo.</p>
+        </article>
+      </div>
+
+      <div class="reviews">
+        <h3 class="reviews-title">Cosa dicono di noi</h3>
+        <figure class="review">
+          <blockquote>Locale accogliente e ben tenuto, staff armonioso e gentile. Buoni sapori e ottima pizza.</blockquote>
+          <figcaption>Una chicca nel cuore di Brindisi</figcaption>
+        </figure>
+        <figure class="review">
+          <blockquote>Tutto buonissimo, ottima qualità del pesce e personale cordiale. Ci sono tornata due volte e tornerò ancora!</blockquote>
+          <figcaption>Ottimo!</figcaption>
+        </figure>
+        <div class="review-cta">
+          <p>Sei stato da noi? Raccontalo.</p>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Mamm%27Anna+Via+Colonne+32+Brindisi" target="_blank" rel="noopener">Recensisci su Google</a>
+          <a class="btn" href="https://www.tripadvisor.it/Restaurant_Review-g187875-d23389100-Reviews-Mammanna_Pizzeria_Birreria-Brindisi_Province_of_Brindisi_Puglia.html" target="_blank" rel="noopener">Tripadvisor</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="visit" id="contatti" aria-labelledby="visit-title">
+      <div class="visit-call">
+        <p class="eyebrow">Prenota un tavolo</p>
+        <h2 id="visit-title">Chiamaci, ti teniamo il posto.</h2>
+        <a class="phone" href="tel:+3908311564426">0831 156 4426</a>
+        <p class="muted">Rispondiamo tutti i giorni dalle 19:30.</p>
+      </div>
+      <dl class="visit-info">
+        <div>
+          <dt>Dove</dt>
+          <dd>Via Colonne 32<br>72100 Brindisi</dd>
+          <dd><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Colonne+32+72100+Brindisi" target="_blank" rel="noopener">Apri in Google Maps →</a></dd>
+        </div>
+        <div>
+          <dt>Orari</dt>
+          <dd>Tutti i giorni</dd>
+          <dd>Inverno 19:30 – 23:30</dd>
+          <dd>Estate 19:30 – 00:00</dd>
+        </div>
+        <div>
+          <dt>Seguici</dt>
+          <dd><a class="link" href="https://www.instagram.com/mammanna.brindisi/" target="_blank" rel="noopener">Instagram</a></dd>
+          <dd><a class="link" href="https://www.facebook.com/mammanna.br" target="_blank" rel="noopener">Facebook</a></dd>
+          <dd><a class="link" href="https://www.tripadvisor.it/Restaurant_Review-g187875-d23389100-Reviews-Mammanna_Pizzeria_Birreria-Brindisi_Province_of_Brindisi_Puglia.html" target="_blank" rel="noopener">Tripadvisor</a></dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><strong>Mamma Anna s.r.l.</strong> · P.IVA 02655470744 · © <span id="year">2026</span></p>
+    <!-- shortcut: puntano alle pagine legali del vecchio WordPress; da migrare prima di spegnerlo -->
+    <p><a href="https://www.mammanna.it/wpautoterms/privacy-policy/">Privacy</a> · <a href="https://www.mammanna.it/?page_id=3418">Cookie</a> · <a href="https://www.mammanna.it/termini-e-condizioni/">Termini e condizioni</a></p>
+  </footer>
+
+  <div class="dock" aria-label="Azioni rapide">
+    <a class="btn btn-hot" href="tel:+3908311564426">Chiama e prenota</a>
+    <a class="btn" href="#menu">Menù</a>
+  </div>
+</body>
+</html>
