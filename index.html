@@ -58,6 +58,7 @@
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
     </button>
+    <button class="btn prendo" type="button" data-open-order>Prendo… 📒 <span class="count" hidden>0</span></button>
     <a class="btn btn-hot" href="tel:+3908311564426">Prenota un tavolo</a>
   </header>
 
@@ -206,7 +207,26 @@
 
   <div class="dock" aria-label="Azioni rapide">
     <a class="btn btn-hot" href="tel:+3908311564426">Chiama e prenota</a>
-    <a class="btn" href="#menu">Menù</a>
+    <button class="btn prendo" type="button" data-open-order>Prendo… 📒 <span class="count" hidden>0</span></button>
   </div>
+
+  <dialog class="order" id="order" aria-labelledby="order-title">
+    <div class="order-in">
+      <div class="order-head">
+        <h2 id="order-title">Prendo… 📒</h2>
+        <button class="x" type="button" data-close aria-label="Chiudi">✕</button>
+      </div>
+      <p class="muted order-hint">Spunta i piatti nel menù e li ritrovi qui. Mostra la lista al cameriere o leggila al telefono quando prenoti.</p>
+      <ul class="order-list" id="order-list"></ul>
+      <p class="order-empty" id="order-empty">Non hai ancora scelto niente: spunta i piatti nel menù.</p>
+      <div id="order-foot">
+        <p class="order-total">Totale indicativo <strong id="order-total"></strong></p>
+        <div class="order-actions">
+          <button class="btn" type="button" id="order-clear">Svuota</button>
+          <a class="btn btn-hot" href="tel:+3908311564426">Chiama e prenota</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

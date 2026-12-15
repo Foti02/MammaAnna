@@ -78,6 +78,48 @@ try {
 }
 select(panini.find(p => p.name === 'Zio Michele'));
 
+// ---------- "Prendo…": piatti spuntati, salvati solo in questo browser ----------
+const KEY = 'prendo';
+let order = {};
+try { order = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const allItems = new Map(menu.flatMap(c => c.items.map(it => [`${c.id}/${it.name}`, { ...it, cat: c.title }])));
+for (const k of Object.keys(order)) if (!allItems.has(k) || !(order[k] > 0)) delete order[k];
+const euro = s => { const m = /€\s*(\d+(?:,\d+)?)/.exec(s || ''); return m ? +m[1].replace(',', '.') : 0; }; // primo prezzo (es. il singolo)
+function saveOrder() {
+  try { localStorage.setItem(KEY, JSON.stringify(order)); } catch {}
+  const n = Object.values(order).reduce((a, b) => a + b, 0);
+  document.querySelectorAll('.count').forEach(c => { c.textContent = n; c.hidden = !n; });
+  document.querySelectorAll('.pick input').forEach(i => { i.checked = !!order[i.value]; });
+  renderOrder();
+}
+function renderOrder() {
+  const keys = Object.keys(order);
+  $('#order-empty').hidden = keys.length > 0;
+  $('#order-foot').hidden = !keys.length;
+  let tot = 0;
+  $('#order-list').replaceChildren(...keys.map(k => {
+    const it = allItems.get(k), q = order[k];
+    tot += euro(it.price) * q;
+    const li = el('li', 'order-item'), info = el('div'), qty = el('div', 'qty');
+    info.append(el('strong', null, it.name), el('span', 'muted', ` · ${it.cat}`));
+    const minus = el('button', null, '−'), plus = el('button', null, '+');
+    minus.type = plus.type = 'button';
+    minus.setAttribute('aria-label', `Uno in meno: ${it.name}`);
+    plus.setAttribute('aria-label', `Uno in più: ${it.name}`);
+    minus.onclick = () => { if (--order[k] <= 0) delete order[k]; saveOrder(); };
+    plus.onclick = () => { order[k]++; saveOrder(); };
+    qty.append(minus, el('span', null, String(q)), plus);
+    li.append(info, qty, el('span', 'dish-price', it.price || ''));
+    return li;
+  }));
+  $('#order-total').textContent = '€' + tot.toFixed(2).replace('.', ',');
+}
+const dlg = $('#order');
+document.querySelectorAll('[data-open-order]').forEach(b => b.onclick = () => dlg.showModal());
+dlg.querySelector('[data-close]').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // tocco sullo sfondo
+$('#order-clear').onclick = () => { order = {}; saveOrder(); };
+
 // ---------- menù ----------
 const nav = $('#menu-nav'), body = $('#menu-body');
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -97,7 +139,11 @@ for (const c of menu) {
     const txt = el('div', 'dish-txt');
     li.dataset.q = norm(`${it.name} ${it.desc ?? ''} ${c.title}`);
     const row = el('div', 'dish-row');
-    row.append(el('span', 'dish-name', it.name + (it.frozen ? '*' : '')), el('span', 'dots'), el('span', 'dish-price', it.price ?? '—'));
+    const key = `${c.id}/${it.name}`, pick = el('label', 'pick');
+    const cb = Object.assign(document.createElement('input'), { type: 'checkbox', value: key });
+    cb.onchange = () => { if (cb.checked) order[key] = 1; else delete order[key]; saveOrder(); };
+    pick.append(cb, el('span', 'dish-name', it.name + (it.frozen ? '*' : '')));
+    row.append(pick, el('span', 'dots'), el('span', 'dish-price', it.price ?? '—'));
     txt.append(row);
     if (it.star) txt.append(el('span', 'badge', it.star));
     if (it.desc) txt.append(el('p', 'dish-desc', it.desc));
@@ -112,6 +158,8 @@ for (const c of menu) {
   sec.append(ul);
   body.append(sec);
 }
+
+saveOrder();
 
 $('#menu-search').addEventListener('input', e => {
   const q = norm(e.target.value.trim());

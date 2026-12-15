@@ -185,22 +185,23 @@ function base(long) {
   const g = new THREE.Group();
   if (!long) {
     const b = mesh(new THREE.CylinderGeometry(1.8, 1.8, .14, 72), wood); b.position.y = -.095;
-    g.add(b);
+    const pg = new THREE.PlaneGeometry(2.9, 2.9, 24, 24).rotateX(-Math.PI / 2).rotateY(.4);
+    displace(pg, (v, rr) => { v.y = .012 * Math.sin(v.x * 3) * Math.sin(v.z * 4) + Math.max(0, rr - 1.35) * .08; });
+    pg.computeVertexNormals();
+    const paper = mesh(pg, new THREE.MeshStandardMaterial({ map: colorTex(paperCanvas(), 1, 1), roughness: .9, side: THREE.DoubleSide }));
+    paper.position.y = -.008;
+    g.add(b, paper);
   } else {
     const lens = (k) => { const sh = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, z = Math.sin(a); sh[i ? 'lineTo' : 'moveTo'](2.75 * k * Math.cos(a), 1.2 * k * z * Math.abs(z) ** .25); } return sh; };
     const wall = lens(1); wall.holes.push(lens(.88));
-    const walls = mesh(new THREE.ExtrudeGeometry(wall, { depth: .42, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2 }).rotateX(-Math.PI / 2), wood);
+    const walls = mesh(new THREE.ExtrudeGeometry(wall, { depth: .3, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2 }).rotateX(-Math.PI / 2), wood);
     const floor = mesh(new THREE.ExtrudeGeometry(lens(.9), { depth: .06, bevelEnabled: false }).rotateX(-Math.PI / 2), wood);
     walls.position.y = floor.position.y = -.16;
     g.add(walls, floor);
+    const paper = mesh(new THREE.ShapeGeometry(lens(.85), 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: colorTex(paperCanvas(), .3, .3), roughness: .9 }));
+    paper.position.y = -.094;
+    g.add(paper);
   }
-  const pg = new THREE.PlaneGeometry(2.9, 2.9, 24, 24).rotateX(-Math.PI / 2).rotateY(.4);
-  displace(pg, (v, rr) => { v.y = .012 * Math.sin(v.x * 3) * Math.sin(v.z * 4) + Math.max(0, rr - 1.35) * (long ? .5 : .08); });
-  if (long) pg.scale(1.55, 1, .85);
-  pg.computeVertexNormals();
-  const paper = mesh(pg, new THREE.MeshStandardMaterial({ map: colorTex(paperCanvas(), 1, 1), roughness: .9, side: THREE.DoubleSide }));
-  paper.position.y = long ? -.08 : -.008;
-  g.add(paper);
   g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   return g;
 }
@@ -521,7 +522,7 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
-  canvas.style.touchAction = 'none'; // su tutto il riquadro il dito gira il panino, non scorre la pagina
+  canvas.style.touchAction = 'pan-y'; // fuori dal panino il dito scorre la pagina
   host.prepend(canvas);
   const tags = document.createElement('div');
   tags.className = 'tags'; tags.setAttribute('aria-hidden', 'true');
@@ -643,17 +644,24 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
     while (o && !stack.nodes.includes(o)) o = o.parent;
     return o ? stack.nodes.indexOf(o) : -1;
   }
-  let down = null;
-  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  // il tocco agisce solo sul panino: sul panino gira e non scorre la pagina, fuori scorre la pagina
+  let down = null, onBurger = false;
+  canvas.addEventListener('pointerdown', e => {
+    onBurger = !!stack && pick(e) >= 0;
+    controls.enabled = onBurger; // in cattura: prima di OrbitControls
+    down = [e.clientX, e.clientY];
+  }, { capture: true });
+  canvas.addEventListener('touchstart', e => { if (onBurger) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' && !e.buttons && stack) canvas.style.cursor = pick(e) >= 0 ? 'grab' : '';
+  });
   canvas.addEventListener('pointerup', e => {
     const tap = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6;
     down = null;
-    if (!tap || !stack) return;
+    if (!tap || !onBurger) return;
     if (!openTarget) return setOpen(true);
     const i = pick(e);
     if (i >= 0) setFocus(i === focus ? -1 : i);
-    else if (focus >= 0) setFocus(-1);
-    else setOpen(false);
   });
 
   const size = () => {
@@ -690,10 +698,11 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
       // messa a fuoco: lo strato toccato si avvicina, cresce e gira; gli altri si rimpiccioliscono
       const isF = focus === i;
       u.f += ((isF ? 1 : 0) - u.f) * Math.min(1, dt * 9);
-      u.sc += ((focus < 0 ? 1 : isF ? 1.22 : .88) - u.sc) * Math.min(1, dt * 9);
+      u.sc += ((focus < 0 ? 1 : isF ? 1.2 : .9) - u.sc) * Math.min(1, dt * 9);
       u.yaw += dt * 1.6 * u.f;
       const y = u.rest + i * GAP * e + (1 - ease.bounce(drop)) * (3 + i * .25);
-      node.position.set(0, y, 0).addScaledVector(toCam, .9 * u.f);
+      v.copy(controls.target).addScaledVector(toCam, 2.6).y -= u.h / 2;
+      node.position.set(0, y, 0).lerp(v, u.f);
       node.scale.setScalar(u.sc);
       // inclinati verso chi guarda, per vedere cosa c'è sopra; il pane in cima si apre come un coperchio
       const tilt = (i === n - 1 ? .55 : .28) * e + .4 * u.f + Math.sin(now * 1.5 + i) * .03 * e;
@@ -701,9 +710,14 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
 
       const tag = u.tag;
       if (e > .02) {
-        v.set(0, y + u.h / 2, 0).addScaledVector(toCam, .9 * u.f).addScaledVector(right, u.side * (narrow() ? 1.25 : 1.45) * (stack.long ? 1.45 : 1) * u.sc).project(camera);
-        const x = Math.min((v.x * .5 + .5) * host.clientWidth, host.clientWidth - tag.offsetWidth * 1.2 - 24);
-        tag.style.transform = `translate(${x}px, ${(-v.y * .5 + .5) * host.clientHeight}px)`;
+        v.copy(node.position).setY(node.position.y + u.h / 2).addScaledVector(right, u.side * (narrow() ? 1.25 : 1.45) * (stack.long ? 1.45 : 1) * u.sc).project(camera);
+        // l'etichetta resta sempre dentro il riquadro
+        const W = host.clientWidth, Hh = host.clientHeight, tw = tag.offsetWidth * 1.15 + 24;
+        let x = (v.x * .5 + .5) * W;
+        x = u.side > 0 ? Math.min(Math.max(x, 8), W - tw) : Math.max(Math.min(x, W - 8), tw);
+        const yy = Math.min(Math.max((-v.y * .5 + .5) * Hh, 22), Hh - 22);
+        tag.style.transform = `translate(${x}px, ${yy}px)`;
+        tag.style.zIndex = isF ? 2 : 1;
         tag.style.opacity = focus >= 0 && !isF ? .35 : clamp01(e * 1.2 - .2);
       } else tag.style.opacity = 0;
     });
