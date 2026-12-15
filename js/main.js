@@ -4,6 +4,20 @@ const $ = s => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 $('#year').textContent = new Date().getFullYear();
 
+// ---------- tema giorno / notte ----------
+const root = document.documentElement, themeBtn = $('#theme');
+function applyTheme(t) {
+  root.dataset.theme = t;
+  themeBtn.setAttribute('aria-label', t === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#140d09' : '#f6eee2';
+}
+applyTheme(root.dataset.theme || 'dark');
+themeBtn.onclick = () => {
+  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(t);
+  try { localStorage.setItem('tema', t); } catch {}
+};
+
 // ---------- panini 3D ----------
 let viewer = null, labelOf = k => k, current = null, cat = 'panini-terra';
 const toggleBtn = $('#p-toggle');
@@ -12,6 +26,7 @@ function setToggle(open) {
   toggleBtn.textContent = open ? 'Richiudi il panino' : 'Apri il panino';
   toggleBtn.setAttribute('aria-pressed', open);
   $('#stage').classList.toggle('is-open', open);
+  $('#stage-hint').textContent = open ? 'Tocca un ingrediente per guardarlo da vicino' : 'Tocca il panino per aprirlo · trascina per girarlo';
 }
 
 function renderChips() {
@@ -46,7 +61,10 @@ toggleBtn.onclick = () => viewer?.toggle();
 try {
   const { createBurgerViewer, ingredientLabel } = await import('./burger.js');
   labelOf = ingredientLabel;
-  viewer = createBurgerViewer($('#stage'), { onToggle: setToggle });
+  viewer = createBurgerViewer($('#stage'), {
+    onToggle: setToggle,
+    onFocus: i => $('#p-inside').querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === i)),
+  });
 } catch (err) {
   console.error(err);
   $('#stage').classList.add('no-3d');

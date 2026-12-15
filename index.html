@@ -14,6 +14,10 @@
   <meta property="og:url" content="https://www.mammanna.it/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 30a24 20 0 0 1 48 0z' fill='%23d98b35'/%3E%3Crect x='6' y='34' width='52' height='7' rx='3.5' fill='%234a2614'/%3E%3Crect x='6' y='31' width='52' height='4' rx='2' fill='%23f2a51c'/%3E%3Cpath d='M8 44h48a4 4 0 0 1-4 8H12a4 4 0 0 1-4-8z' fill='%23d98b35'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // tema prima del disegno: scelta salvata, altrimenti quella del sistema
+    try { document.documentElement.dataset.theme = localStorage.getItem('tema') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
@@ -41,8 +45,7 @@
 
   <header class="top">
     <a class="brand" href="#" aria-label="Mamm'Anna, torna all'inizio">
-      <span class="brand-name">Mamm'Anna</span>
-      <span class="brand-sub">Pizzeria · Birreria · Brindisi</span>
+      <img class="logo" src="assets/logo.webp" width="640" height="230" alt="Mamm'Anna Pizzeria Birreria">
     </a>
     <nav aria-label="Principale">
       <a href="#panini">Panini 3D</a>
@@ -50,6 +53,10 @@
       <a href="#storia">Storia</a>
       <a href="#contatti">Dove siamo</a>
     </nav>
+    <button class="theme" id="theme" type="button" aria-label="Passa al tema chiaro">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+    </button>
     <a class="btn btn-hot" href="tel:+3908311564426">Prenota un tavolo</a>
   </header>
 
