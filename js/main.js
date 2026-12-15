@@ -20,6 +20,13 @@ themeBtn.onclick = () => {
   try { localStorage.setItem('tema', t); } catch {}
 };
 
+// ---------- piatti scelti per "Prendo…" (solo in questo browser) ----------
+const KEY = 'prendo';
+let order = {};
+try { order = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const allItems = new Map(menu.flatMap(c => c.items.map(it => [`${c.id}/${it.name}`, { ...it, cat: c.title }])));
+for (const k of Object.keys(order)) if (!allItems.has(k) || !(order[k] > 0)) delete order[k];
+
 // ---------- panini 3D ----------
 let viewer = null, labelOf = k => k, current = null, cat = 'panini-terra';
 const toggleBtn = $('#p-toggle');
@@ -49,6 +56,9 @@ function select(p) {
   $('#p-name').textContent = p.name;
   $('#p-price').textContent = p.price ?? 'Prezzo in sala';
   $('#p-desc').textContent = p.desc;
+  const pc = $('#p-pick');
+  pc.value = `${p.cat}/${p.name}`;
+  pc.checked = !!order[pc.value];
   const src = photos[`${p.cat}/${p.name}`], img = $('#p-photo');
   img.hidden = !src;
   if (src) { img.src = src; img.alt = `Foto del panino ${p.name}`; }
@@ -79,11 +89,6 @@ try {
 select(panini.find(p => p.name === 'Zio Michele'));
 
 // ---------- "Prendo…": piatti spuntati, salvati solo in questo browser ----------
-const KEY = 'prendo';
-let order = {};
-try { order = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-const allItems = new Map(menu.flatMap(c => c.items.map(it => [`${c.id}/${it.name}`, { ...it, cat: c.title }])));
-for (const k of Object.keys(order)) if (!allItems.has(k) || !(order[k] > 0)) delete order[k];
 const euro = s => { const m = /€\s*(\d+(?:,\d+)?)/.exec(s || ''); return m ? +m[1].replace(',', '.') : 0; }; // primo prezzo (es. il singolo)
 function saveOrder() {
   try { localStorage.setItem(KEY, JSON.stringify(order)); } catch {}
@@ -118,6 +123,7 @@ const dlg = $('#order');
 document.querySelectorAll('[data-open-order]').forEach(b => b.onclick = () => dlg.showModal());
 dlg.querySelector('[data-close]').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // tocco sullo sfondo
+$('#p-pick').onchange = e => { const k = e.target.value; if (e.target.checked) order[k] = 1; else delete order[k]; saveOrder(); };
 $('#order-clear').onclick = () => { order = {}; saveOrder(); };
 
 // ---------- menù ----------
