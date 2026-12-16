@@ -49,10 +49,6 @@ export const menu = [
         layers: ['insalata', 'pulled-pork', 'scamorza', 'cipolla-caramellata', 'bbq'] },
       { name: 'Zio Ruben', bun: 'liscio', price: '€12 · doppio €16', frozen: true, desc: 'Burger di scottona (200 g), rondelle di patate al forno, capocollo di Martina Franca, burratina pugliese e pesto al basilico',
         layers: ['patate-rondelle', 'scottona', 'capocollo', 'burrata', 'pesto'] },
-      { name: 'Zio Michele 41', price: 'due hamburger €14', frozen: true, desc: 'Burger di Angus (200 g), bacon, cheddar, salsa BBQ, cipolla di Tropea caramellata, pomodorini e rucola' },
-      { name: 'Zio Bruno 43', price: 'due hamburger €13', frozen: true, desc: 'Burger di pollo fritto (180 g), scamorza affumicata, cipolla caramellata, bacon, rucola e salsa al pepe nero' },
-      { name: 'Zio Fernando 48', price: 'due hamburger €15', frozen: true, desc: 'Hamburger di Angus (200 g), rucola, bacon, pomodorini, cheddar, crocchette di patate, maionese e BBQ' },
-      { name: 'Papà Dionisio 50', price: 'due hamburger €14', frozen: true, desc: 'Hamburger di scottona (200 g), uovo, iceberg, bacon croccante, cipolla caramellata e maionese' },
     ],
   },
   {
