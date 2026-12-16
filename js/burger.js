@@ -733,7 +733,8 @@ export function createBurgerViewer(host, { onToggle, onFocus } = {}) {
       node.position.set(0, y, 0).lerp(v, u.f);
       node.scale.setScalar(u.sc);
       // inclinati verso chi guarda, per vedere cosa c'è sopra; il pane in cima si apre come un coperchio
-      const tilt = (i === n - 1 ? .55 : .28) * e + .4 * u.f + Math.sin(now * 1.5 + i) * .03 * e;
+      // il pane sotto resta piatto: inclinandolo, il bordo entrerebbe nel piatto
+      const tilt = i === 0 ? .4 * u.f : (i === n - 1 ? .55 : .28) * e + .4 * u.f + Math.sin(now * 1.5 + i) * .03 * e;
       node.quaternion.copy(qT.setFromAxisAngle(right, tilt)).multiply(qY.setFromAxisAngle(up, u.spin * e + u.yaw));
 
       const tag = u.tag;
